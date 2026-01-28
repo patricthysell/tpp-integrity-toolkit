@@ -1,0 +1,30 @@
+{
+  "name": "tpp-integrity-toolkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Toolkit for signing and verifying file integrity.",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "npm run format --workspaces --if-present"
+  },
+  "keywords": [
+    "integrity",
+    "signing",
+    "verification",
+    "files"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.6",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

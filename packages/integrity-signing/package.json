@@ -1,0 +1,30 @@
+{
+  "name": "@tpp/integrity-signing",
+  "version": "0.1.0",
+  "description": "TypeScript helpers for signing and verifying files with detached RSA signatures.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rimraf dist",
+    "test": "echo \"No tests yet\""
+  },
+  "keywords": [
+    "integrity",
+    "signing",
+    "verification",
+    "files"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "rimraf": "^5.0.5"
+  }
+}

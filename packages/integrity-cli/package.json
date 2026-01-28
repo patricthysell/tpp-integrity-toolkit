@@ -1,0 +1,38 @@
+{
+  "name": "@tpp/integrity-cli",
+  "version": "0.1.0",
+  "description": "CLI for signing and verifying files.",
+  "bin": {
+    "tpp-integrity": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "clean": "rimraf dist",
+    "test": "echo \"No tests yet\""
+  },
+  "keywords": [
+    "integrity",
+    "signing",
+    "verification",
+    "cli",
+    "files"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@tpp/integrity-signing": "file:../integrity-signing",
+    "yargs": "^17.7.2"
+  },
+  "devDependencies": {
+    "@types/yargs": "^17.0.32",
+    "rimraf": "^5.0.5"
+  }
+}
