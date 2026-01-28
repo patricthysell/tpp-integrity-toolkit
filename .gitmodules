@@ -1,0 +1,3 @@
+[submodule "braigt-as-toolkit"]
+	path = braigt-as-toolkit
+	url = https://github.com/koldkode/braigt-as-toolkit.git
