@@ -5,7 +5,7 @@ Practical tools for digital integrity and authenticity delivered as an npm works
 ## Structure
 
 - Root workspace orchestrates shared tooling and scripts.
-- `packages/integrity-signing` offers reusable TypeScript APIs for signing and verifying files with detached RSA signatures.
+- `packages/integrity-signing` offers reusable TypeScript APIs for signing and verifying files with detached Ed25519 signatures over SHA-512 digests.
 - `packages/integrity-cli` exposes the signing capabilities and key management as a `tpp-integrity` command-line utility built on the shared library.
 
 ## Getting started
@@ -31,15 +31,15 @@ The commands below assume the toolkit has been installed and built as outlined a
 	mkdir -p ./demo
 	echo "hello integrity" > ./demo/payload.bin
 	```
-2. Generate an RSA key pair (private + public PEM files):
+2. Generate an Ed25519 key pair (private + public PEM files):
 	```bash
-	 npm exec --workspace @tpp/integrity-cli -- tpp-integrity generate-keys -- --private-out ./demo/private.pem --public-out ./demo/public.pem --modulus-length 4096
+	 npm exec --workspace @tpp/integrity-cli -- tpp-integrity generate-keys -- --private-out ./demo/private.pem --public-out ./demo/public.pem
 	```
-3. Sign the payload file using the generated private key. A detached signature (Base64 text) is written alongside the file by default:
+3. Sign the payload file using the generated private key. The command hashes the payload with SHA-512 before creating a detached signature (Base64 text) written alongside the file by default:
 	```bash
 	 npm exec --workspace @tpp/integrity-cli -- tpp-integrity sign -- --input ./demo/payload.bin --key ./demo/private.pem --signature ./demo/payload.sig
 	```
-4. Verify the signature using the public key:
+4. Verify the signature using the public key. Verification recomputes the SHA-512 digest and validates the Ed25519 signature:
 	```bash
 	 npm exec --workspace @tpp/integrity-cli -- tpp-integrity verify -- --input ./demo/payload.bin --key ./demo/public.pem --signature ./demo/payload.sig
 	```

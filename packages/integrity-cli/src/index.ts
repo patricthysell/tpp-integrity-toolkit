@@ -11,7 +11,6 @@ type SignArgs = {
   input: string;
   key: string;
   signature?: string;
-  algorithm: string;
   encoding: string;
 };
 
@@ -19,21 +18,19 @@ type VerifyArgs = {
   input: string;
   key: string;
   signature?: string;
-  algorithm: string;
   encoding: string;
 };
 
 type KeygenArgs = {
   privateOut: string;
   publicOut: string;
-  modulusLength: number;
 };
 
 const EXECUTION_ROOT = process.env.INIT_CWD ?? process.cwd();
 
 const signCommand: CommandModule<{}, SignArgs> = {
   command: "sign",
-  describe: "Sign a file with a PEM encoded private key",
+  describe: "Sign the SHA-512 digest of a file with a PEM encoded Ed25519 private key",
   builder: commandYargs =>
     commandYargs
       .option("input", {
@@ -50,26 +47,20 @@ const signCommand: CommandModule<{}, SignArgs> = {
         type: "string",
         describe: "Optional path for the output signature file"
       })
-      .option("algorithm", {
-        type: "string",
-        describe: "Hash algorithm to use with RSA",
-        default: "RSA-SHA256"
-      })
       .option("encoding", {
         type: "string",
         describe: "Encoding to persist the signature",
         default: "base64"
       }),
-      handler: async argv => {
-        const filePath = resolveFromRoot(ensureString(argv.input, "input"));
-        const privateKeyPath = resolveFromRoot(ensureString(argv.key, "key"));
-        const privateKeyPem = await readFile(privateKeyPath, "utf8");
+  handler: async argv => {
+    const filePath = resolveFromRoot(ensureString(argv.input, "input"));
+    const privateKeyPath = resolveFromRoot(ensureString(argv.key, "key"));
+    const privateKeyPem = await readFile(privateKeyPath, "utf8");
 
-        const signaturePath = await signFile(filePath, privateKeyPem, {
-          signaturePath: typeof argv.signature === "string" ? resolveFromRoot(argv.signature) : undefined,
-          hashAlgorithm: typeof argv.algorithm === "string" ? argv.algorithm : undefined,
-          signatureEncoding: typeof argv.encoding === "string" ? (argv.encoding as BufferEncoding) : undefined
-        });
+    const signaturePath = await signFile(filePath, privateKeyPem, {
+      signaturePath: typeof argv.signature === "string" ? resolveFromRoot(argv.signature) : undefined,
+      signatureEncoding: typeof argv.encoding === "string" ? (argv.encoding as BufferEncoding) : undefined
+    });
 
     console.log(`Signature written to ${signaturePath}`);
   }
@@ -77,7 +68,7 @@ const signCommand: CommandModule<{}, SignArgs> = {
 
 const verifyCommand: CommandModule<{}, VerifyArgs> = {
   command: "verify",
-  describe: "Verify a file using a PEM encoded public key",
+  describe: "Verify the SHA-512 digest of a file using a PEM encoded Ed25519 public key",
   builder: commandYargs =>
     commandYargs
       .option("input", {
@@ -94,26 +85,20 @@ const verifyCommand: CommandModule<{}, VerifyArgs> = {
         type: "string",
         describe: "Path to the detached signature file"
       })
-      .option("algorithm", {
-        type: "string",
-        describe: "Hash algorithm used when signing",
-        default: "RSA-SHA256"
-      })
       .option("encoding", {
         type: "string",
         describe: "Encoding the signature file uses",
         default: "base64"
       }),
   handler: async argv => {
-        const filePath = resolveFromRoot(ensureString(argv.input, "input"));
-        const publicKeyPath = resolveFromRoot(ensureString(argv.key, "key"));
-        const publicKeyPem = await readFile(publicKeyPath, "utf8");
+    const filePath = resolveFromRoot(ensureString(argv.input, "input"));
+    const publicKeyPath = resolveFromRoot(ensureString(argv.key, "key"));
+    const publicKeyPem = await readFile(publicKeyPath, "utf8");
 
-        const isValid = await verifyFile(filePath, publicKeyPem, {
-          signaturePath: typeof argv.signature === "string" ? resolveFromRoot(argv.signature) : undefined,
-          hashAlgorithm: typeof argv.algorithm === "string" ? argv.algorithm : undefined,
-          signatureEncoding: typeof argv.encoding === "string" ? (argv.encoding as BufferEncoding) : undefined
-        });
+    const isValid = await verifyFile(filePath, publicKeyPem, {
+      signaturePath: typeof argv.signature === "string" ? resolveFromRoot(argv.signature) : undefined,
+      signatureEncoding: typeof argv.encoding === "string" ? (argv.encoding as BufferEncoding) : undefined
+    });
 
     if (isValid) {
       console.log("Signature verified successfully");
@@ -126,7 +111,7 @@ const verifyCommand: CommandModule<{}, VerifyArgs> = {
 
 const keygenCommand: CommandModule<{}, KeygenArgs> = {
   command: "generate-keys",
-  describe: "Generate an RSA key pair for signing and verification",
+  describe: "Generate an Ed25519 key pair for signing and verification",
   builder: commandYargs =>
     commandYargs
       .option("privateOut", {
@@ -140,40 +125,28 @@ const keygenCommand: CommandModule<{}, KeygenArgs> = {
         type: "string",
         describe: "Destination path for the PEM encoded public key",
         demandOption: true
-      })
-      .option("modulusLength", {
-        alias: ["modulus-length"],
-        type: "number",
-        describe: "RSA modulus length in bits",
-        default: 4096
       }),
-      handler: async argv => {
-        const privateOutPath = resolveFromRoot(ensureString(argv.privateOut, "private-out"));
-        const publicOutPath = resolveFromRoot(ensureString(argv.publicOut, "public-out"));
-        const modulusLength = typeof argv.modulusLength === "number" ? argv.modulusLength : 4096;
+  handler: async argv => {
+    const privateOutPath = resolveFromRoot(ensureString(argv.privateOut, "private-out"));
+    const publicOutPath = resolveFromRoot(ensureString(argv.publicOut, "public-out"));
 
-        if (!Number.isInteger(modulusLength) || modulusLength < 2048) {
-          throw new Error("modulus-length must be an integer value of at least 2048 bits");
-        }
-
-        const { privateKey, publicKey } = generateKeyPairSync("rsa", {
-          modulusLength,
-          publicKeyEncoding: {
-            type: "spki",
-            format: "pem"
-          },
-          privateKeyEncoding: {
-            type: "pkcs8",
-            format: "pem"
-          }
-        });
-
-        await writeFile(privateOutPath, privateKey, { encoding: "utf8" });
-        await writeFile(publicOutPath, publicKey, { encoding: "utf8" });
-
-        console.log(`Private key written to ${privateOutPath}`);
-        console.log(`Public key written to ${publicOutPath}`);
+    const { privateKey, publicKey } = generateKeyPairSync("ed25519", {
+      publicKeyEncoding: {
+        type: "spki",
+        format: "pem"
+      },
+      privateKeyEncoding: {
+        type: "pkcs8",
+        format: "pem"
       }
+    });
+
+    await writeFile(privateOutPath, privateKey, { encoding: "utf8" });
+    await writeFile(publicOutPath, publicKey, { encoding: "utf8" });
+
+    console.log(`Private key written to ${privateOutPath}`);
+    console.log(`Public key written to ${publicOutPath}`);
+  }
 };
 
 function ensureString(value: unknown, label: string): string {
