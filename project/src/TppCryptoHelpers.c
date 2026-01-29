@@ -429,3 +429,128 @@ void tppCryptoBase64Encode(unsigned char* output,
 		output[outIndex++] = '=';
 	}
 }
+
+unsigned short tppCryptoEncodePkcs8Ed25519(const unsigned char seed[32],
+    unsigned char** derOut,
+    size_t* derLength)
+{
+	unsigned char* der;
+
+	if ((seed == 0) || (derOut == 0) || (derLength == 0)) {
+		return TPP_CRYPTO_STATUS_INVALID;
+	}
+
+	der = (unsigned char*)malloc(48U);
+	if (der == 0) {
+		return TPP_CRYPTO_STATUS_NO_MEMORY;
+	}
+
+	der[0] = 0x30U; /* SEQUENCE */
+	der[1] = 0x2EU; /* length */
+	der[2] = 0x02U; der[3] = 0x01U; der[4] = 0x00U; /* version */
+	der[5] = 0x30U; der[6] = 0x05U; /* algorithm sequence */
+	der[7] = 0x06U; der[8] = 0x03U; der[9] = 0x2BU; der[10] = 0x65U; der[11] = 0x70U;
+	der[12] = 0x04U; der[13] = 0x22U; der[14] = 0x04U; der[15] = 0x20U; /* octet string + seed wrapper */
+	memcpy(&der[16], seed, 32U);
+
+	*derOut = der;
+	*derLength = 48U;
+	return TPP_CRYPTO_STATUS_OK;
+}
+
+unsigned short tppCryptoEncodeSpkiEd25519(const unsigned char publicKey[32],
+    unsigned char** derOut,
+    size_t* derLength)
+{
+	unsigned char* der;
+
+	if ((publicKey == 0) || (derOut == 0) || (derLength == 0)) {
+		return TPP_CRYPTO_STATUS_INVALID;
+	}
+
+	der = (unsigned char*)malloc(44U);
+	if (der == 0) {
+		return TPP_CRYPTO_STATUS_NO_MEMORY;
+	}
+
+	der[0] = 0x30U; der[1] = 0x2AU;
+	der[2] = 0x30U; der[3] = 0x05U;
+	der[4] = 0x06U; der[5] = 0x03U; der[6] = 0x2BU; der[7] = 0x65U; der[8] = 0x70U;
+	der[9] = 0x03U; der[10] = 0x21U; der[11] = 0x00U;
+	memcpy(&der[12], publicKey, 32U);
+
+	*derOut = der;
+	*derLength = 44U;
+	return TPP_CRYPTO_STATUS_OK;
+}
+
+unsigned short tppCryptoEncodePem(const char* beginMarker,
+    const char* endMarker,
+    const unsigned char* der,
+    size_t derLength,
+    unsigned char** pemOut,
+    size_t* pemLength)
+{
+	unsigned char* base64;
+	unsigned char* pem;
+	size_t base64Len;
+	size_t headerLen;
+	size_t footerLen;
+	size_t lines;
+	size_t offset = 0U;
+	size_t produced = 0U;
+
+	if ((beginMarker == 0) || (endMarker == 0) || (der == 0) || (derLength == 0U) || (pemOut == 0) || (pemLength == 0)) {
+		return TPP_CRYPTO_STATUS_INVALID;
+	}
+
+	base64Len = tppCryptoBase64EncodedLength(derLength);
+	base64 = (unsigned char*)malloc(base64Len);
+	if (base64 == 0) {
+		return TPP_CRYPTO_STATUS_NO_MEMORY;
+	}
+
+	tppCryptoBase64Encode(base64, der, derLength);
+
+	headerLen = strlen(beginMarker);
+	footerLen = strlen(endMarker);
+	lines = (base64Len == 0U) ? 1U : ((base64Len + 63U) / 64U);
+	{
+		size_t pemBodyLen = headerLen + 1U + base64Len + lines + footerLen + 1U;
+		pem = (unsigned char*)malloc(pemBodyLen + 1U);
+		if (pem == 0) {
+			memset(base64, 0, base64Len);
+			free(base64);
+			return TPP_CRYPTO_STATUS_NO_MEMORY;
+		}
+
+		memcpy(pem + offset, beginMarker, headerLen);
+		offset += headerLen;
+		pem[offset++] = '\n';
+
+		while (produced < base64Len) {
+			size_t remaining = base64Len - produced;
+			size_t chunk = (remaining > 64U) ? 64U : remaining;
+			memcpy(pem + offset, base64 + produced, chunk);
+			offset += chunk;
+			produced += chunk;
+			pem[offset++] = '\n';
+		}
+
+		if (base64Len == 0U) {
+			pem[offset++] = '\n';
+		}
+
+		memcpy(pem + offset, endMarker, footerLen);
+		offset += footerLen;
+		pem[offset++] = '\n';
+		pem[offset] = 0;
+		*pemOut = pem;
+		*pemLength = offset;
+	}
+
+	memset(base64, 0, base64Len);
+	free(base64);
+
+	return TPP_CRYPTO_STATUS_OK;
+}

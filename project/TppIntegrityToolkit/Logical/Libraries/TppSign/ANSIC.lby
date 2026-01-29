@@ -6,6 +6,7 @@
     <File Description="Exported constants">Constants.var</File>
     <File Description="Exported functions and function blocks">TppSign.fun</File>
     <File Reference="true">..\src\TppCryptoHelpers.c</File>
+    <File Reference="true">..\src\TppGenerateKeyPair.c</File>
     <File Reference="true">..\src\TppSignFile.c</File>
     <File Reference="true">..\src\TppVerifyFile.c</File>
     <File Reference="true">..\src\Heapsize.c</File>

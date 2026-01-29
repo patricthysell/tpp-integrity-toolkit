@@ -64,4 +64,30 @@ void tppCryptoBase64Encode(unsigned char* output,
     const unsigned char* input,
     size_t length);
 
+/*
+ * Serialises the 32-byte Ed25519 seed as a PKCS#8 (PrivateKeyInfo) DER blob.
+ * The caller owns the returned buffer and must release it with free().
+ */
+unsigned short tppCryptoEncodePkcs8Ed25519(const unsigned char seed[32],
+    unsigned char** derOut,
+    size_t* derLength);
+
+/*
+ * Wraps a 32-byte Ed25519 public key in a SubjectPublicKeyInfo DER wrapper.
+ * The caller owns the returned buffer and must release it with free().
+ */
+unsigned short tppCryptoEncodeSpkiEd25519(const unsigned char publicKey[32],
+    unsigned char** derOut,
+    size_t* derLength);
+
+/*
+ * Emits a PEM string for a DER payload using the supplied BEGIN/END markers.
+ */
+unsigned short tppCryptoEncodePem(const char* beginMarker,
+    const char* endMarker,
+    const unsigned char* der,
+    size_t derLength,
+    unsigned char** pemOut,
+    size_t* pemLength);
+
 #endif /* TPP_CRYPTO_HELPERS_H */

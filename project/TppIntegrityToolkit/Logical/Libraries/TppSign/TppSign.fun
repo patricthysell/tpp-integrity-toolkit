@@ -31,3 +31,18 @@ FUNCTION_BLOCK TppSignFile
 		Status : UINT;
 	END_VAR
 END_FUNCTION_BLOCK
+
+FUNCTION_BLOCK TppGenerateKeyPair
+	VAR_INPUT
+		Execute : BOOL;
+		FileDevice : STRING[80];
+		PrivateKeyFile : STRING[80];
+		PublicKeyFile : STRING[80];
+	END_VAR
+	VAR_OUTPUT
+		Busy : BOOL;
+		Done : BOOL;
+		Error : BOOL;
+		Status : UINT;
+	END_VAR
+END_FUNCTION_BLOCK

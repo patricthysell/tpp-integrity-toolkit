@@ -2,7 +2,7 @@
   "version": 4,
   "configurations": [
     {
-      "name": "BRAIGT-i686",
+      "name": "AR-i686",
       "compilerPath": "C:\\Program Files (x86)\\BRAutomation\\AS6\\AS\\gnuinst\\V11.3.0\\6.3\\bin\\i686-elf-gcc.exe",
       "compilerArgs": [
         "-fPIC",
@@ -19,7 +19,6 @@
       ],
       "includePath": [
         "${workspaceFolder}\\project\\TppIntegrityToolkit\\Temp\\Includes",
-        "${workspaceFolder}\\braigt-as-toolkit\\references\\Include",
         "${workspaceFolder}\\**",
         "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src",
         "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src\\optional"
@@ -27,7 +26,6 @@
       "browse": {
         "path": [
           "${workspaceFolder}\\project\\TppIntegrityToolkit\\Temp\\Includes",
-          "${workspaceFolder}\\braigt-as-toolkit\\references\\Include",
           "${workspaceFolder}",
           "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src",
           "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src\\optional"
@@ -39,7 +37,7 @@
       "cppStandard": "c++17"
     },
     {
-      "name": "BRAIGT-ARM",
+      "name": "AR-ARM",
       "compilerPath": "C:\\Program Files (x86)\\BRAutomation\\AS6\\AS\\gnuinst\\V11.3.0\\6.3\\bin\\arm-eabi-gcc.exe",
       "compilerArgs": [
         "-fPIC",
@@ -57,7 +55,6 @@
       ],
       "includePath": [
         "${workspaceFolder}\\project\\TppIntegrityToolkit\\Temp\\Includes",
-        "${workspaceFolder}\\braigt-as-toolkit\\references\\Include",
         "${workspaceFolder}\\**",
         "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src",
         "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src\\optional"
@@ -65,7 +62,6 @@
       "browse": {
         "path": [
           "${workspaceFolder}\\project\\TppIntegrityToolkit\\Temp\\Includes",
-          "${workspaceFolder}\\braigt-as-toolkit\\references\\Include",
           "${workspaceFolder}",
           "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src",
           "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src\\optional"
