@@ -1,0 +1,80 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "BRAIGT-i686",
+      "compilerPath": "C:\\Program Files (x86)\\BRAutomation\\AS6\\AS\\gnuinst\\V11.3.0\\6.3\\bin\\i686-elf-gcc.exe",
+      "compilerArgs": [
+        "-fPIC",
+        "-O0",
+        "-ggdb",
+        "-Wall",
+        "-ansi",
+        "-D_DEFAULT_INCLUDES",
+        "-D_SG4"
+      ],
+      "defines": [
+        "_DEFAULT_INCLUDES",
+        "_SG4"
+      ],
+      "includePath": [
+        "${workspaceFolder}\\project\\TppIntegrityToolkit\\Temp\\Includes",
+        "${workspaceFolder}\\braigt-as-toolkit\\references\\Include",
+        "${workspaceFolder}\\**",
+        "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src",
+        "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src\\optional"
+      ],
+      "browse": {
+        "path": [
+          "${workspaceFolder}\\project\\TppIntegrityToolkit\\Temp\\Includes",
+          "${workspaceFolder}\\braigt-as-toolkit\\references\\Include",
+          "${workspaceFolder}",
+          "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src",
+          "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src\\optional"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      },
+      "intelliSenseMode": "gcc-x86",
+      "cStandard": "c11",
+      "cppStandard": "c++17"
+    },
+    {
+      "name": "BRAIGT-ARM",
+      "compilerPath": "C:\\Program Files (x86)\\BRAutomation\\AS6\\AS\\gnuinst\\V11.3.0\\6.3\\bin\\arm-eabi-gcc.exe",
+      "compilerArgs": [
+        "-fPIC",
+        "-O0",
+        "-ggdb",
+        "-Wall",
+        "-ansi",
+        "-D_DEFAULT_INCLUDES",
+        "-D_SG4"
+      ],
+      "defines": [
+        "_DEFAULT_INCLUDES",
+        "_SG4",
+        "_LDBL_EQ_DBL=1"
+      ],
+      "includePath": [
+        "${workspaceFolder}\\project\\TppIntegrityToolkit\\Temp\\Includes",
+        "${workspaceFolder}\\braigt-as-toolkit\\references\\Include",
+        "${workspaceFolder}\\**",
+        "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src",
+        "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src\\optional"
+      ],
+      "browse": {
+        "path": [
+          "${workspaceFolder}\\project\\TppIntegrityToolkit\\Temp\\Includes",
+          "${workspaceFolder}\\braigt-as-toolkit\\references\\Include",
+          "${workspaceFolder}",
+          "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src",
+          "${workspaceFolder}\\project\\src\\monocypher-4.0.2\\src\\optional"
+        ],
+        "limitSymbolsToIncludedHeaders": true
+      },
+      "intelliSenseMode": "gcc-arm",
+      "cStandard": "c11",
+      "cppStandard": "c++17"
+    }
+  ]
+}
