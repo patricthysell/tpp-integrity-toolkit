@@ -5,8 +5,12 @@
     <File Description="Exported data types">Types.typ</File>
     <File Description="Exported constants">Constants.var</File>
     <File Description="Exported functions and function blocks">TppSign.fun</File>
-    <File>TppSignFile.c</File>
-    <File>TppVerifyFile.c</File>
+    <File Reference="true">..\src\TppCryptoHelpers.c</File>
+    <File Reference="true">..\src\TppSignFile.c</File>
+    <File Reference="true">..\src\TppVerifyFile.c</File>
+    <File Reference="true">..\src\Heapsize.c</File>
+    <File Reference="true">..\src\monocypher-4.0.2\src\monocypher.c</File>
+    <File Reference="true">..\src\monocypher-4.0.2\src\optional\monocypher-ed25519.c</File>
   </Files>
   <Dependencies>
     <Dependency ObjectName="FileIO" />

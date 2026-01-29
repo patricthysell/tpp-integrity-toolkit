@@ -16,7 +16,7 @@
   </Objects>
   <Configuration ModuleId="X20CP0410">
     <AutomationRuntime Version="6.5.1" />
-    <Build GccVersion="11.3.0" />
+    <Build AnsicIncludeDirectories="\..\src\monocypher-4.0.2\src\,\..\src\monocypher-4.0.2\src\optional\" GccVersion="11.3.0" />
     <DefaultTargetMemory Tasks="UserROM" />
     <Vc FirmwareVersion="6.5.0" />
   </Configuration>

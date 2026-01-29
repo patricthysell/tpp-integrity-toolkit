@@ -8,13 +8,11 @@ FUNCTION_BLOCK TppVerifyFile
 		PublicKey : STRING[80];
 	END_VAR
 	VAR_OUTPUT
+		Verified : BOOL;
 		Busy : BOOL;
 		Done : BOOL;
 		Error : BOOL;
 		Status : UINT;
-	END_VAR
-	VAR
-		_State : USINT;
 	END_VAR
 END_FUNCTION_BLOCK
 
@@ -31,8 +29,5 @@ FUNCTION_BLOCK TppSignFile
 		Done : BOOL;
 		Error : BOOL;
 		Status : UINT;
-	END_VAR
-	VAR
-		_State : USINT;
 	END_VAR
 END_FUNCTION_BLOCK
