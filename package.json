@@ -4,7 +4,8 @@
   "private": true,
   "description": "Toolkit for signing and verifying file integrity.",
   "workspaces": [
-    "packages/*"
+    "packages/integrity-signing",
+    "packages/integrity-cli"
   ],
   "scripts": {
     "build": "npm run build --workspaces",

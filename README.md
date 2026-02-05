@@ -37,15 +37,15 @@ The commands below assume the toolkit has been installed and built as outlined a
 
 1. Generate an Ed25519 key pair (private + public PEM files):
 	```bash
-	npm exec --workspace @tpp/integrity-cli -- tpp-integrity generate-keys -- --private-out ./USER/to_node/node_private.pem --public-out ./USER/to_plc/node_public.pem
+	node packages/integrity-cli/dist/index.js generate-keys --private-out ./USER/to_node/node_private.pem --public-out ./USER/to_plc/node_public.pem
 	```
 2. Sign the payload file using the generated private key. The command hashes the payload with SHA-512 before creating a detached signature (Base64 text) written alongside the file by default:
 	```bash
-	npm exec --workspace @tpp/integrity-cli -- tpp-integrity sign -- --input ./USER/to_plc/node_payload.bin --key ./USER/to_node/node_private.pem --signature ./USER/to_plc/node_payload.sig
+	node packages/integrity-cli/dist/index.js sign --input ./USER/to_plc/node_payload.bin --key ./USER/to_node/node_private.pem --signature ./USER/to_plc/node_payload.sig
 	```
 3. Verify the signature using the public key. Verification recomputes the SHA-512 digest and validates the Ed25519 signature:
 	```bash
-	npm exec --workspace @tpp/integrity-cli -- tpp-integrity verify -- --input ./USER/to_plc/node_payload.bin --key ./USER/to_plc/node_public.pem --signature ./USER/to_plc/node_payload.sig
+	node packages/integrity-cli/dist/index.js verify --input ./USER/to_plc/node_payload.bin --key ./USER/to_plc/node_public.pem --signature ./USER/to_plc/node_payload.sig
 	```
 
 All commands exit with a non-zero status code if an error occurs, so they can be chained in automation pipelines.
