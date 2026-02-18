@@ -33,7 +33,6 @@ function Copy-FilesRecursive {
     Copy-Item -Path "$SourceDirectory\*" -Destination $DestinationDirectory -Recurse -Force
     Write-Host "Files copied successfully" -ForegroundColor Green
     Write-Debug "From $SourceDirectory`n To $DestinationDirectory"
-    return $true
 }
 
 # Step 1: Copy files from PLC to server

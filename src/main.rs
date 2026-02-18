@@ -66,7 +66,7 @@ fn main() -> Result<()> {
         Commands::GenKey { output } => {
             generate_keypair(&output)?;
             println!(
-                "Keypair generated {} (PKCS#8) and {} (SPKI)",
+                "edsign: Keypair generated {} (PKCS#8) and {} (SPKI)",
                 output.display(),
                 output.with_extension("pub.pem").display()
             );
@@ -84,7 +84,7 @@ fn main() -> Result<()> {
                 p
             });
             sign_file(&alg, &private_key, &input, &sig_path)?;
-            eprintln!("Signed: {}", sig_path.display());
+            println!("Signed: {}", sig_path.display());
             Ok(())
         }
         Commands::Verify {
@@ -94,7 +94,7 @@ fn main() -> Result<()> {
             public_key,
         } => {
             verify_file(&alg, &input, &signature, &public_key)?;
-            println!("OK");
+            println!("edsign: Signature verified successfully");
             Ok(())
         }
     }
