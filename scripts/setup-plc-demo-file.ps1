@@ -6,7 +6,6 @@ $ErrorActionPreference = "Stop"
 # Define paths
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $rootDir = Split-Path -Parent $scriptDir
-Write-Output "Root Directory: $rootDir"
 $edSignExe = Join-Path $rootDir "\target\x86_64-pc-windows-gnu\release\edsign.exe"
 $keyDir = Join-Path $rootDir "plc\USER\to_plc\edsign"
 $privateKey = Join-Path $rootDir "plc\USER\to_plc\edsign.pem"
@@ -24,7 +23,7 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host "Keys generated successfully in $keyDir" -ForegroundColor Green
 
 # Step 2: Sign the payload
-Write-Host "Step 2: Signing payload..." -ForegroundColor Cyan
+Write-Host "`nStep 2: Signing payload..." -ForegroundColor Cyan
 if (-not (Test-Path $payloadFile)) {
     Write-Host "Error: Payload file not found at $payloadFile" -ForegroundColor Red
     exit 1
@@ -55,10 +54,11 @@ if (Test-Path $privateKey) {
 }
 
 # Step 5: Success message
-Write-Host "`n" + ("=" * 60) -ForegroundColor Green
+Write-Host "`n"
+Write-Host ("=" * 60) -ForegroundColor Green
 Write-Host "Setup Complete!" -ForegroundColor Green
-Write-Host "=" * 60 -ForegroundColor Green
+Write-Host ("=" * 60) -ForegroundColor Green
 Write-Host "`nAll cryptographic operations completed successfully."
 Write-Host "The public key and signed payload are ready in: $keyDir"
-Write-Host "`nNext Step: Download files to PLC" -ForegroundColor Yellow
-Write-Host "=" * 60 -ForegroundColor Green
+Write-Host "`nNext Step: Download project to PLC and run demo." -ForegroundColor Yellow
+Write-Host ("=" * 60) -ForegroundColor Green

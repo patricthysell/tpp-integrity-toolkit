@@ -49,11 +49,12 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host "Signature verified successfully" -ForegroundColor Green
 
 # Step 3: Success message
-Write-Host "`n" + ("=" * 60) -ForegroundColor Green
+Write-Host "`n" 
+Write-Host ("=" * 60) -ForegroundColor Green
 Write-Host "Verification Complete!" -ForegroundColor Green
-Write-Host "=" * 60 -ForegroundColor Green
+Write-Host ("=" * 60) -ForegroundColor Green
 Write-Host "`nAll cryptographic operations completed successfully."
 Write-Host "`nRound trip verification complete!" -ForegroundColor Yellow
-Write-Host "=" * 60 -ForegroundColor Green
+Write-Host ("=" * 60) -ForegroundColor Green
 
 

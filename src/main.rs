@@ -84,7 +84,7 @@ fn main() -> Result<()> {
                 p
             });
             sign_file(&alg, &private_key, &input, &sig_path)?;
-            println!("Signed: {}", sig_path.display());
+            println!("edsign: Signature: {}", sig_path.display());
             Ok(())
         }
         Commands::Verify {
