@@ -6,11 +6,11 @@ VAR
 END_VAR
 VAR CONSTANT
 	DEMO_FILE_DEVICE_DEFAULT : STRING[80] := 'USER';
-	DEMO_VERIFY_FILE_DEFAULT : STRING[80] := 'to_plc/node_payload.bin';
-	DEMO_VERIFY_SIGNATURE_DEFAULT : STRING[80] := 'to_plc/node_payload.sig';
-	DEMO_VERIFY_PUBLIC_KEY_DEFAULT : STRING[80] := 'to_plc/node_public.pem';
-	DEMO_SIGN_FILE_DEFAULT : STRING[80] := 'to_node/plc_payload.bin';
-	DEMO_SIGN_SIGNATURE_DEFAULT : STRING[80] := 'to_node/plc_payload.sig';
+	DEMO_VERIFY_FILE_DEFAULT : STRING[80] := 'to_plc/edsign_payload.bin';
+	DEMO_VERIFY_SIGNATURE_DEFAULT : STRING[80] := 'to_plc/edsign_payload.sig';
+	DEMO_VERIFY_PUBLIC_KEY_DEFAULT : STRING[80] := 'to_plc/edsign.pub.pem';
+	DEMO_SIGN_FILE_DEFAULT : STRING[80] := 'to_server/plc_payload.bin';
+	DEMO_SIGN_SIGNATURE_DEFAULT : STRING[80] := 'to_server/plc_payload.sig';
 	DEMO_SIGN_PRIVATE_KEY_DEFAULT : STRING[80] := 'to_plc/plc_private.pem';
-	DEMO_SIGN_PUBLIC_KEY_DEFAULT : STRING[80] := 'to_node/plc_public.pem';
+	DEMO_SIGN_PUBLIC_KEY_DEFAULT : STRING[80] := 'to_server/plc_public.pem';
 END_VAR
