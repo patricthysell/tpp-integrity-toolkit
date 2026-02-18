@@ -73,7 +73,7 @@ Sign a file with Ed25519 (using SHA-512 prehashing):
 edsign sign --private-key ./my-key.pem --input ./myfile.txt
 ```
 
-```powershell
+```bash
 .\edsign sign --private-key .\my-key.pem --input .\myfile.txt
 ```
 
@@ -85,7 +85,7 @@ Specify a custom output location:
 edsign sign --private-key ./my-key.pem --input ./myfile.txt --output ./myfile.sig
 ```
 
-```powwershell
+```bash
 .\edsign sign --private-key .\my-key.pem --input .\myfile.txt --output .\myfile.sig
 ```
 
@@ -97,7 +97,7 @@ Verify that a file matches its signature:
 edsign verify --input ./myfile.txt --signature ./myfile.txt.sig --public-key ./my-key.pub.pem
 ```
 
-```powershell
+```bash
 .\edsign verify --input .\myfile.txt --signature .\myfile.txt.sig --public-key .\my-key.pub.pem
 ```
 
