@@ -11,10 +11,10 @@ The Automation Studio library `TppSign` implements monocypher-4.0.2 from [monocy
 
 ## Disclaimer
 
-This software is released as open source by <company name>. It is provided
+This software is released as open source by **company name**. It is provided
 for general use and does not constitute an official product, commitment, or
-supported offering of <company name>. All use is at your own risk, and no
-warranty or support obligations of <company name> apply.
+supported offering of **company name**. All use is at your own risk, and no
+warranty or support obligations of  **company name** apply.
 
 [View the License](LICENSE.md)
 
@@ -50,24 +50,33 @@ wsl
 
 The binary will be available at `target/release/edsign` (or `target/release/edsign.exe` on Windows).
 
-## Usage
+### Automation Studio demo flow
 
-A script is provided to setup the PLC project quick and easy.
-Followed by instructions on how to handle each of the commands edsign
-supports.
+The Automation Studio demo runs a full round trip where the server signs a payload, the PLC verifies it, then generates its own key pair and signs a PLC payload for Server to validate.
 
-### Setup demo files for PLC project
+1. Run **.\scripts\setup-plc-demo.ps1** script to generate the server key pair and sign `to_plc/node_payload.bin`.These USER files are packaged with the project so they transfer to ARsim alongside the application.
+2. Transfer the project to ARsim (e.g., through Automation Studio's Transfer tool). The USER partition created during the build is copied to the simulation controller automatically.
+3. In Automation Studio open the watch window for the Demo task and set `DemoState := 1`. The state machine first verifies the node payload, then derives the PLC key pair at `to_plc/plc_private.pem` and `to_server/plc_public.pem`, and finally signs `to_server/plc_payload.bin`. It only advances to the final state when every function block reports `Done = TRUE` and `DemoVerify.Verified = TRUE`.
+4. After the sequence reaches state 90 (all blocks idle).
+5. Run **verify-plc-demo-files.ps1** to verify the PLC generated artifacts created by the PLC.
 
-By running a script necessary files are created and stored in the demo project
-directories.
+If the final verification succeeds, the full edsign ↔ PLC signing loop is validated end to end.
 
-Open Windows Powershell and execute following command:
+#### Scripts usage
+
+Links to scripts used in demo flow and commands describe on how to use them.
 
 ```bash
-.\scripts\setup-plc-demo.ps1
+  .\scripts\setup-plc-demo.ps1
 ```
 
-[See script Windows-version](scripts/setup-plc-demo.ps1)
+[Open setup-plc-demo.ps1](scripts/setup-plc-demo.ps1)
+
+```bash
+.\scripts\verify-plc-demo-files.ps1
+```
+
+[Ope verify-plc-demo-files.ps1](scripts/verify-plc-demo-files.ps1)
 
 ### Generate a Keypair
 
@@ -158,10 +167,10 @@ Exit codes make it easy to integrate with scripts:
 # Bash example
 edsign verify --input file.txt --signature file.txt.sig --public-key key.pub.pem
 if [ $? -eq 0 ]; then
-	echo "Signature verified successfully"
+ echo "Signature verified successfully"
 else
-	echo "Signature verification failed"
-	exit 1
+  echo "Signature verification failed"
+  exit 1
 fi
 ```
 
