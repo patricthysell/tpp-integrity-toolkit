@@ -52,6 +52,23 @@ The binary will be available at `target/release/edsign` (or `target/release/edsi
 
 ## Usage
 
+A script is provided to setup the PLC project quick and easy.
+Followed by instructions on how to handle each of the commands edsign
+supports.
+
+### Setup demo files for PLC project
+
+By running a script necessary files are created and stored in the demo project
+directories.
+
+Open Windows Powershell and execute following command:
+
+```bash
+.\scripts\setup-plc-demo.ps1
+```
+
+[See script Windows-version](scripts/setup-plc-demo.ps1)
+
 ### Generate a Keypair
 
 Generate a new Ed25519 keypair and save it as PEM files:
