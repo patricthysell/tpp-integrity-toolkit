@@ -2,119 +2,235 @@
 
 Practical tools for digital integrity and authenticity
 
-This toolkit provides TypeScript APIs and a command-line interface for signing and verifying files using detached Ed25519 signatures over SHA-512 digests.
+This toolkit provides command-line interface for signing and verifying files using detached Ed25519 signatures over SHA-512 digests.
 It allows secure integrity checks and authenticity validation of files exchanged between the B&R Automation Runtime system and edge/cloud environments.
 
 The Automation Studio library `TppSign` implements monocypher-4.0.2 from [monocypher.org](https://monocypher.org) to provide Ed25519 signing, key generation and verification capabilities on B&R controllers.
 
-Monocypher 4.0.2 source:
-https://github.com/LoupVaillant/Monocypher/releases/tag/4.0.2
+[Monocypher 4.0.2 source:](https://github.com/LoupVaillant/Monocypher/releases/tag/4.0.2)
 
+## Disclaimer
 
-## Structure
+This software is released as open source by <company name>. It is provided
+for general use and does not constitute an official product, commitment, or
+supported offering of <company name>. All use is at your own risk, and no
+warranty or support obligations of <company name> apply.
 
-- Root workspace orchestrates shared tooling and scripts.
-- `packages/integrity-signing` offers reusable TypeScript APIs for signing and verifying files with detached Ed25519 signatures over SHA-512 digests.
-- `packages/integrity-cli` exposes the signing capabilities and key management as a `tpp-integrity` command-line utility built on the shared library.
+[View the License](LICENSE.md)
 
-## Getting started
+## Features
 
-1. Install dependencies:
-	```bash
-	npm install
-	```
-2. Build all packages:
-	```bash
-	npm run build
-	```
-3. Explore individual package READMEs for usage details.
+- **Ed25519 Signing**: Sign files using Ed25519 with SHA-512 prehashing
+- **RFC 8032 Compliant**: Follows RFC 8032 standards
+- **PEM Key Format**: Uses standard PKCS#8 (private) and SPKI (public) PEM formats
+- **Base64 Signatures**: Signatures stored as Base64-encoded data
+- **Portable**: Runs on Linux and Windows
+- **Clear Error Messages**: Helpful diagnostics for troubleshooting
 
-> Requires Node.js 18 or newer.
+## Installation
 
-## Local usage example
+### Prerequisites
 
-The commands below assume the toolkit has been installed and built as outlined above.
+- Rust 2021 edition
+- Cargo package manager
 
-1. Generate an Ed25519 key pair (private + public PEM files):
-	```bash
-	node packages/integrity-cli/dist/index.js generate-keys --private-out ./USER/to_node/node_private.pem --public-out ./USER/to_plc/node_public.pem
-	```
-2. Sign the payload file using the generated private key. The command hashes the payload with SHA-512 before creating a detached signature (Base64 text) written alongside the file by default:
-	```bash
-	node packages/integrity-cli/dist/index.js sign --input ./USER/to_plc/node_payload.bin --key ./USER/to_node/node_private.pem --signature ./USER/to_plc/node_payload.sig
-	```
-3. Verify the signature using the public key. Verification recomputes the SHA-512 digest and validates the Ed25519 signature:
-	```bash
-	node packages/integrity-cli/dist/index.js verify --input ./USER/to_plc/node_payload.bin --key ./USER/to_plc/node_public.pem --signature ./USER/to_plc/node_payload.sig
-	```
+[How to install Rust and Cargo](https://rust-lang.org/tools/install/)
 
-All commands exit with a non-zero status code if an error occurs, so they can be chained in automation pipelines.
+### Build from Source
 
+A build script is prepared that runs all foematting, linting, building and testing.
+Binaries both for Linux and Windows are built.
+WSL (Windows Subsystem for Linux) is prefered for building.
 
-## Automation Studio demo flow
+```bash
+cd tpp-integrity-toolkit
+wsl
+./scripts/build-release.sh
+```
 
-The Automation Studio demo runs a full round trip where the node signs a payload, the PLC verifies it, then generates its own key pair and signs a PLC payload for the node to validate.
+The binary will be available at `target/release/edsign` (or `target/release/edsign.exe` on Windows).
 
-1. Follow the local usage example above to generate the node key pair and sign `to_plc/node_payload.bin`. These USER files are packaged with the project so they transfer to ARsim alongside the application.
-2. Transfer the project to ARsim (e.g., through Automation Studio's Transfer tool). The USER partition created during the build is copied to the simulation controller automatically.
-3. In Automation Studio open the watch window for the Demo task and set `DemoState := 1`. The state machine first verifies the node payload, then derives the PLC key pair at `to_plc/plc_private.pem` and `to_node/plc_public.pem`, and finally signs `to_node/plc_payload.bin`. It only advances to the final state when every function block reports `Done = TRUE` and `DemoVerify.Verified = TRUE`.
-4. After the sequence reaches state 90 (all blocks idle), copy the generated PLC artifacts from `project/TppIntegrityToolkit/Temp/Simulation/Config1/X20CP0410/USER` back to your workstation. Collect at least `to_node/plc_public.pem` and `to_node/plc_payload.sig` as well as the corresponding `to_node/plc_payload.bin` payload.
-	```bash
-	cp project/TppIntegrityToolkit/Temp/Simulation/Config1/X20CP0410/USER/to_node/plc_public.pem ./USER/to_node/plc_public.pem
-	cp project/TppIntegrityToolkit/Temp/Simulation/Config1/X20CP0410/USER/to_node/plc_payload.sig ./USER/to_node/plc_payload.sig
-	cp project/TppIntegrityToolkit/Temp/Simulation/Config1/X20CP0410/USER/to_node/plc_payload.bin ./USER/to_node/plc_payload.bin
-	```
-	
-5. Verify the PLC-produced signature on the node using the CLI:
-	```bash
-	npm exec --workspace @tpp/integrity-cli -- tpp-integrity verify -- --input ./USER/to_node/plc_payload.bin --key ./USER/to_node/plc_public.pem --signature ./USER/to_node/plc_payload.sig
-	```
+## Usage
 
-If the final verification succeeds, the full Node.js ↔ PLC signing loop is validated end to end.
+### Generate a Keypair
 
+Generate a new Ed25519 keypair and save it as PEM files:
 
-## Security design and scope
+```bash
+edsign gen-key --output ./my-key
+```
 
-This toolkit is intentionally scoped to **integrity and authenticity**, not transport security or access control.
+This creates:
 
-### Threat model (in scope)
+- `my-key.pem` - Secret key in PKCS#8 PEM format
+- `my-key.pub.pem` - Public key in SPKI PEM format
 
-* Detection of accidental or malicious modification of files in transit or at rest
-* Authentication of the producer of a file via asymmetric cryptographic signatures
-* End-to-end verification between heterogeneous environments (Node.js ↔ PLC)
+### Sign a File
 
-### Out of scope
+Sign a file with Ed25519 (using SHA-512 prehashing):
 
-* Confidentiality (encryption of file contents)
-* Secure transport (TLS, VPNs, network security)
-* Key distribution policies beyond local provisioning
-* Runtime access control and user authentication
+```bash
+edsign sign --private-key ./my-key.pem --input ./myfile.txt
+```
 
-### Design principles
+```powershell
+.\edsign sign --private-key .\my-key.pem --input .\myfile.txt
+```
 
-* **Hash-then-sign**: Large payloads are streamed and hashed incrementally (SHA-512), and only the fixed-size digest is signed.
-* **Detached signatures**: Signatures are stored separately from payloads to allow independent transport and inspection.
-* **Deterministic signing**: Ed25519 is used to avoid reliance on runtime randomness during signing.
-* **Minimal runtime surface**: The PLC-side implementation avoids dynamic loading, file-system-dependent crypto modules, and TLS stacks.
+This reads the file content, computes its SHA-512 digest, and creates a signature. Output will be saved to `myfile.txt.sig`.
 
-### Algorithm choices
+Specify a custom output location:
 
-* Hash algorithm: SHA-512
-* Signature algorithm: Ed25519
-* Encoding: Base64 for signature artifacts
+```bash
+edsign sign --private-key ./my-key.pem --input ./myfile.txt --output ./myfile.sig
+```
 
-These algorithms are widely standardized, well-reviewed, and supported across both modern Node.js runtimes and constrained industrial controllers.
+```powwershell
+.\edsign sign --private-key .\my-key.pem --input .\myfile.txt --output .\myfile.sig
+```
 
-### Key handling assumptions
+### Verify a Signature
 
-* Private keys are treated as confidential and never leave their originating environment.
-* Public keys are considered distributable artifacts.
-* Key generation may occur on either side (Node or PLC), depending on the deployment model.
+Verify that a file matches its signature:
 
-### Failure behavior
+```bash
+edsign verify --input ./myfile.txt --signature ./myfile.txt.sig --public-key ./my-key.pub.pem
+```
 
-* Any verification failure results in a hard negative result.
-* No partial or degraded “success” states are permitted.
-* All verification commands exit with non-zero status on failure.
+```powershell
+.\edsign verify --input .\myfile.txt --signature .\myfile.txt.sig --public-key .\my-key.pub.pem
+```
 
-This explicit scoping is intentional and allows the toolkit to be used as a building block within larger secure systems without over-claiming responsibility.
+If verification succeeds, the tool exits with code `0` and prints `OK`. If verification fails, it exits with a non-zero exit code and prints an error message.
+
+## Examples
+
+### Complete Workflow Linux (Bash)
+
+```bash
+# Generate keypair
+edsign gen-key --output ./alice-key
+
+# Sign a document
+edsign sign --private-key ./alice-key.pem --input ./document.pdf
+
+# Verify the signature
+edsign verify --input ./document.pdf --signature ./document.pdf.sig --public-key ./alice-key.pub.pem
+# Output: OK
+```
+
+### Complete Workflow Windows (Powershell)
+
+```powershell
+# Generate keypair
+.\edsign gen-key --output .\alice-key
+
+# Sign a document
+.\edsign sign --private-key .\alice-key.pem --input .\document.pdf
+
+# Verify the signature
+.\edsign verify --input .\document.pdf --signature .\document.pdf.sig --public-key .\alice-key.pub.pem
+# Output: OK
+```
+
+### Script Integration
+
+Exit codes make it easy to integrate with scripts:
+
+```bash
+# Bash example
+edsign verify --input file.txt --signature file.txt.sig --public-key key.pub.pem
+if [ $? -eq 0 ]; then
+	echo "Signature verified successfully"
+else
+	echo "Signature verification failed"
+	exit 1
+fi
+```
+
+## Signature File Format
+
+Signatures are stored as Base64-encoded raw signature bytes:
+
+```text
+e5564300c360ac729086e2cc806e828a84877f1eb8e5d974653db1007d1024c58f7e844bb2f8fb1b74ca302a4ea0c44cfb6cb4e89d3b0e9ca5c4c7d5d4a08a3
+```
+
+Each signature is 64 bytes (128 Base64 characters when encoded).
+
+## Key Management
+
+### File Format
+
+Private and public keys are stored in PEM format:
+
+- `.pem` - Private key in PKCS#8 PEM format (for signing)
+- `.pub.pem` - Public key in SPKI PEM format (for verification)
+
+### Security Notes
+
+- **Store private keys securely**: Protect `.pem` files with appropriate file permissions
+- **Verify public keys**: Distribute your public key through a trusted channel
+- **Key extraction**: Public key is derived from private key during signing
+
+## Error Handling
+
+The tool provides clear error messages for common issues:
+
+| Error | Cause | Solution |
+| ------- | ------- | ---------- |
+| `Failed to read input file` | File not found or no read permissions | Check file path and permissions |
+| `Unknown algorithm: <alg>` | Unsupported algorithm specified | Use `ed25519` |
+| `signature verification failed` | Signature doesn't match file or public key | Verify using correct files and keys |
+| `invalid base64 signature` | Corrupted signature file | Check `.sig` file integrity |
+| `invalid PEM` | Invalid key file format | Regenerate keypair using `gen-key` |
+
+## Performance
+
+### Memory Usage
+
+- Loads entire file into memory for SHA-512 hashing (suitable for files < 1 GB)
+
+### Implementation Notes
+
+- Uses ed25519_dalek for Ed25519 signing and verification
+- SHA-512 used for prehashing file contents before signing
+- Base64 encoding for signature storage
+
+## Compatibility
+
+- **RFC 8032**: Strictly follows RFC 8032 standard
+- **Cross-platform**: Works identically on Windows, Linux, and macOS
+- **Signature Interoperability**: Signatures can be verified with any RFC 8032-compliant tool
+
+## Dependencies
+
+Core cryptographic libraries:
+
+- `ed25519-dalek` (2.2) - Ed25519 signing and verification
+- `sha2` (0.10) - SHA-512 hashing
+
+All dependencies are well-maintained and security-focused.
+
+## Testing
+
+Run the test suite:
+
+```bash
+cargo test
+```
+
+Tests include:
+
+- RFC 8032 test vectors for both algorithms
+- Negative tests (corrupted files, invalid signatures, etc.)
+- Envelope validation
+- Large file handling
+
+## License
+
+[View the License](LICENSE.md)
+
+## Support
+
+For issues, questions, or contributions, please refer to the project repository.

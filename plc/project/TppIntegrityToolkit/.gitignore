@@ -3,3 +3,6 @@ Binaries
 Diagnosis
 *.isopen
 *.set
+*.pem
+*.key
+*.crt
