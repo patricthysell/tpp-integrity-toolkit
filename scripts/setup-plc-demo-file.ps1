@@ -7,11 +7,11 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $rootDir = Split-Path -Parent $scriptDir
 $edSignExe = Join-Path $rootDir "\target\x86_64-pc-windows-gnu\release\edsign.exe"
-$keyDir = Join-Path $rootDir "plc\USER\to_plc\edsign"
-$privateKey = Join-Path $rootDir "plc\USER\to_plc\edsign.pem"
-$publicKey = Join-Path $rootDir "plc\USER\to_plc\edsign.pub.pem"
-$signatureFile = Join-Path $rootDir "plc\USER\to_plc\edsign_payload.sig"
-$payloadFile = Join-Path $rootDir "plc\USER\to_plc\edsign_payload.bin"
+$keyDir = Join-Path $rootDir "project\USER\to_plc\edsign"
+$privateKey = Join-Path $rootDir "project\USER\to_plc\edsign.pem"
+$publicKey = Join-Path $rootDir "project\USER\to_plc\edsign.pub.pem"
+$signatureFile = Join-Path $rootDir "project\USER\to_plc\edsign_payload.sig"
+$payloadFile = Join-Path $rootDir "project\USER\to_plc\edsign_payload.bin"
 
 # Step 1: Generate keys
 Write-Host "Step 1: Generating keys..." -ForegroundColor Cyan

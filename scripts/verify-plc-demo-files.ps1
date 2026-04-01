@@ -7,12 +7,12 @@ $ErrorActionPreference = "Stop"
 # Define paths
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $rootDir = Split-Path -Parent $scriptDir
-$sourceDir = Join-Path $rootDir "plc\project\TppIntegrityToolkit\Temp\Simulation\Config1\X20CP0410\USER\to_server"
-$destDir = Join-Path $rootDir  "plc\USER\to_server"
+$sourceDir = Join-Path $rootDir "project\TppIntegrityToolkit\Temp\Simulation\Config1\X20CP0410\USER\to_server"
+$destDir = Join-Path $rootDir  "project\USER\to_server"
 $edSignExe = Join-Path $rootDir "\target\x86_64-pc-windows-gnu\release\edsign.exe"
-$publicKey = Join-Path $rootDir "plc\\project\TppIntegrityToolkit\Temp\Simulation\Config1\X20CP0410\USER\to_server\plc_public.pem"
-$signatureFile = Join-Path $rootDir "plc\project\TppIntegrityToolkit\Temp\Simulation\Config1\X20CP0410\USER\to_server\plc_payload.sig"
-$payloadFile = Join-Path $rootDir "plc\\project\TppIntegrityToolkit\Temp\Simulation\Config1\X20CP0410\USER\to_server\plc_payload.bin"
+$publicKey = Join-Path $rootDir "project\TppIntegrityToolkit\Temp\Simulation\Config1\X20CP0410\USER\to_server\plc_public.pem"
+$signatureFile = Join-Path $rootDir "project\TppIntegrityToolkit\Temp\Simulation\Config1\X20CP0410\USER\to_server\plc_payload.sig"
+$payloadFile = Join-Path $rootDir "project\TppIntegrityToolkit\Temp\Simulation\Config1\X20CP0410\USER\to_server\plc_payload.bin"
 
 # Copy files from source to destination
 function Copy-FilesRecursive {
