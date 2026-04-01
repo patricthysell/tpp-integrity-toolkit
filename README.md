@@ -11,66 +11,138 @@ Monocypher 4.0.2 source:
 https://github.com/LoupVaillant/Monocypher/releases/tag/4.0.2
 
 
-## Structure
+## Project status
 
-- Root workspace orchestrates shared tooling and scripts.
-- `packages/integrity-signing` offers reusable TypeScript APIs for signing and verifying files with detached Ed25519 signatures over SHA-512 digests.
-- `packages/integrity-cli` exposes the signing capabilities and key management as a `tpp-integrity` command-line utility built on the shared library.
+`tpp-integrity-toolkit` is an **independent open-source research and engineering project** created by **Patric Thysell / The Passionate Programmer**.
 
-## Getting started
+The toolkit is published to support engineers working with **B&R Automation systems**, especially in contexts where **software transparency**, **artifact integrity**, and **authenticity verification** are important.
 
-1. Install dependencies:
-	```bash
-	npm install
-	```
-2. Build all packages:
-	```bash
-	npm run build
-	```
-3. Explore individual package READMEs for usage details.
+The project is shared publicly to:
 
-> Requires Node.js 18 or newer.
+- demonstrate practical CRA-relevant integrity tooling approaches
+- support engineering transparency
+- help the community explore cross-environment signing and verification workflows
 
-## Local usage example
+This repository is **not maintained as a commercial software product** and should not be interpreted as such.
 
-The commands below assume the toolkit has been installed and built as outlined above.
-
-1. Generate an Ed25519 key pair (private + public PEM files):
-	```bash
-	node packages/integrity-cli/dist/index.js generate-keys --private-out ./USER/to_node/node_private.pem --public-out ./USER/to_plc/node_public.pem
-	```
-2. Sign the payload file using the generated private key. The command hashes the payload with SHA-512 before creating a detached signature (Base64 text) written alongside the file by default:
-	```bash
-	node packages/integrity-cli/dist/index.js sign --input ./USER/to_plc/node_payload.bin --key ./USER/to_node/node_private.pem --signature ./USER/to_plc/node_payload.sig
-	```
-3. Verify the signature using the public key. Verification recomputes the SHA-512 digest and validates the Ed25519 signature:
-	```bash
-	node packages/integrity-cli/dist/index.js verify --input ./USER/to_plc/node_payload.bin --key ./USER/to_plc/node_public.pem --signature ./USER/to_plc/node_payload.sig
-	```
-
-All commands exit with a non-zero status code if an error occurs, so they can be chained in automation pipelines.
+The author does **not sell this toolkit as a product** and does **not operate a commercial support service for the codebase**.
 
 
-## Automation Studio demo flow
+## Regulatory context
 
-The Automation Studio demo runs a full round trip where the node signs a payload, the PLC verifies it, then generates its own key pair and signs a PLC payload for the node to validate.
+This toolkit demonstrates techniques that can support compliance activities under frameworks such as:
 
-1. Follow the local usage example above to generate the node key pair and sign `to_plc/node_payload.bin`. These USER files are packaged with the project so they transfer to ARsim alongside the application.
-2. Transfer the project to ARsim (e.g., through Automation Studio's Transfer tool). The USER partition created during the build is copied to the simulation controller automatically.
-3. In Automation Studio open the watch window for the Demo task and set `DemoState := 1`. The state machine first verifies the node payload, then derives the PLC key pair at `to_plc/plc_private.pem` and `to_node/plc_public.pem`, and finally signs `to_node/plc_payload.bin`. It only advances to the final state when every function block reports `Done = TRUE` and `DemoVerify.Verified = TRUE`.
-4. After the sequence reaches state 90 (all blocks idle), copy the generated PLC artifacts from `project/TppIntegrityToolkit/Temp/Simulation/Config1/X20CP0410/USER` back to your workstation. Collect at least `to_node/plc_public.pem` and `to_node/plc_payload.sig` as well as the corresponding `to_node/plc_payload.bin` payload.
-	```bash
-	cp project/TppIntegrityToolkit/Temp/Simulation/Config1/X20CP0410/USER/to_node/plc_public.pem ./USER/to_node/plc_public.pem
-	cp project/TppIntegrityToolkit/Temp/Simulation/Config1/X20CP0410/USER/to_node/plc_payload.sig ./USER/to_node/plc_payload.sig
-	cp project/TppIntegrityToolkit/Temp/Simulation/Config1/X20CP0410/USER/to_node/plc_payload.bin ./USER/to_node/plc_payload.bin
-	```
-	
-5. Verify the PLC-produced signature on the node using the CLI:
-	```bash
-	npm exec --workspace @tpp/integrity-cli -- tpp-integrity verify -- --input ./USER/to_node/plc_payload.bin --key ./USER/to_node/plc_public.pem --signature ./USER/to_node/plc_payload.sig
-	```
+- EU Cyber Resilience Act (CRA)
+- IEC 62443
+- NIS2
+- internal security governance
 
-If the final verification succeeds, the full Node.js ↔ PLC signing loop is validated end to end.
+The toolkit can generate artifacts such as:
+
+- detached signature files
+- key material for signing and verification workflows
+- verification outcomes and integrity evidence for transferred files
+
+These artifacts may help organizations **collect evidence** related to software integrity and diagnostics workflows.
+
+However:
+
+**This repository is not itself a compliance solution and does not constitute regulatory guidance or certification tooling.**
+
+Organizations remain responsible for their own CRA compliance assessments and implementation decisions.
+
+For background material, videos, and references related to CRA and B&R systems:
+
+https://thepassionateprogrammer.com/services/050_cra
+
+
+## License
+
+This project is released under the **MIT License**.
+
+The MIT license allows broad reuse, including modification and redistribution.
+
+Users remain responsible for evaluating the toolkit for their own regulatory, operational, or commercial use.
+
+
+## Support policy
+
+This repository is shared **as-is**.
+
+Support for the code itself is **not guaranteed**.
+
+Issues may be created in the repository and will be reviewed **as time permits**.
+
+### Primary community support
+
+The primary place for discussion and knowledge sharing around B&R engineering topics is the **B&R Engineering Community**:
+
+https://community.br-automation.com/
+
+Engineers working with B&R systems are encouraged to ask questions and share experiences there.
+
+### Official platform support
+
+For platform-level questions regarding B&R Automation systems, users should contact their **local B&R subsidiary or support organization**.
+
+
+## Commercial integration
+
+Organizations that wish to integrate the toolkit into internal workflows or products are free to do so under the MIT license.
+
+However, the repository author **does not provide commercial support contracts for the codebase itself**.
+
+For organizations seeking **CRA expertise, system transparency strategies, or regulatory interpretation**, consultancy can be requested here:
+
+https://thepassionateprogrammer.com/contact?topic=cra
+
+or via LinkedIn:
+
+https://www.linkedin.com/in/patric-thysell-28a57060
+
+
+## Project policies
+
+Additional documentation describing project scope and responsible security disclosure:
+
+- [PROJECT_SCOPE.md](PROJECT_SCOPE.md) — Defines the purpose and boundaries of the project
+- [SECURITY.md](SECURITY.md) — How to responsibly report security issues
+
+
+## Project structure
+
+The toolkit consists of three main components:
+- **Automation Studio library** (`TppSign`): B&R Automation Runtime library for Ed25519 signing and verification, as well as key generation.
+
+- **Shared TypeScript library** (`@tpp/integrity-signing`): Reusable APIs for file hashing, signing, and verification using Ed25519 signatures over SHA-512 digests.
+	- **Command-line interface** (`tpp-integrity-cli`): A Node.js-based CLI tool for signing and verifying files using the shared TypeScript library.
+	- Read [Node.js CLI usage instructions](./README_NODE.md) for details on how to use the CLI tool.
+
+- **Rust command-line interface** (`edsign`): A Rust-based CLI tool for signing and verifying files, providing a compiled implementation using the same underlying algorithms, eg in combination with the Automation Studio build process.
+	- Read [Rust CLI usage instructions](./README_RUST.md) for details on how to build and use the Rust CLI tool.
+
+
+### Folder structure
+
+```
+# AutomationStudio
+- project
+  - TppIntegrityToolkit (Automation Studio project)
+	- src (Automation Studio library source)
+
+# Node.js
+- package.json (Node.js package manifest)
+- packages
+	- integrity-signing (Shared TypeScript library)
+	- tpp-integrity-cli (Node.js CLI tool)
+
+# Rust
+- Cargo.toml (Rust project manifest)
+- src (Rust CLI source)
+- scripts (Build and powershell execution scripts for Rust CLI)
+```
+
+
 
 
 ## Security design and scope
