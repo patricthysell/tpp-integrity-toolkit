@@ -7,11 +7,25 @@
 
 [How to install Rust and Cargo](https://rust-lang.org/tools/install/)
 
+or just tru in wsl Ubuntu:
+
+```bash 
+curl https://sh.rustup.rs -sSf | sh
+source $HOME/.cargo/env
+# check versions
+rustc --version
+cargo --version
+# add components and targets
+rustup component add rustfmt clippy
+rustup target add x86_64-pc-windows-gnu
+sudo apt install mingw-w64
+```
+
 ### Build from Source
 
-A build script is prepared that runs all foematting, linting, building and testing.
+A build script is prepared that runs all formatting, linting, building and testing.
 Binaries both for Linux and Windows are built.
-WSL (Windows Subsystem for Linux) is prefered for building.
+WSL (Windows Subsystem for Linux) is preferred for building.
 
 ```bash
 cd tpp-integrity-toolkit
@@ -25,29 +39,29 @@ The binary will be available at `target/release/edsign` (or `target/release/edsi
 
 The Automation Studio demo runs a full round trip where the server signs a payload, the PLC verifies it, then generates its own key pair and signs a PLC payload for Server to validate.
 
-1. Run **.\scripts\setup-plc-demo.ps1** script to generate the server key pair and sign `to_plc/node_payload.bin`.These USER files are packaged with the project so they transfer to ARsim alongside the application.
+1. Run **.\scripts\setup-plc-demo-file.ps1** script to generate the server key pair and sign `to_plc/edsign_payload.bin`.These USER files are packaged with the project so they transfer to ARsim alongside the application.
 2. Transfer the project to ARsim (e.g., through Automation Studio's Transfer tool). The USER partition created during the build is copied to the simulation controller automatically.
-3. In Automation Studio open the watch window for the Demo task and set `DemoState := 1`. The state machine first verifies the node payload, then derives the PLC key pair at `to_plc/plc_private.pem` and `to_server/plc_public.pem`, and finally signs `to_server/plc_payload.bin`. It only advances to the final state when every function block reports `Done = TRUE` and `DemoVerify.Verified = TRUE`.
-4. After the sequence reaches state 90 (all blocks idle).
-5. Run **verify-plc-demo-files.ps1** to verify the PLC generated artifacts created by the PLC.
+3. In Automation Studio open the watch window for the `Rust` task and set `Demo.Commands.Start := 1`. The state machine first verifies the edsign payload, then derives the PLC key pair at `to_plc/plc_private.pem` and `to_server/plc_public.pem`, and finally signs `to_server/plc_payload.bin`. It only advances to the final state when every function block reports `Done = TRUE` and `DemoVerify.Verified = TRUE`.
+4. After the sequence reaches state `Demo.State = DEMO_COMPLETE` (all blocks idle).
+5. Run **.\scripts\verify-plc-demo-files.ps1** to verify the PLC generated artifacts created by the PLC.
 
-If the final verification succeeds, the full edsign ↔ PLC signing loop is validated end to end.
+If the final verification succeeds, the full edsign <-> PLC signing loop is validated end to end.
 
 #### Scripts usage
 
 Links to scripts used in demo flow and commands describe on how to use them.
 
-```bash
-  .\scripts\setup-plc-demo.ps1
+```powershell
+  .\scripts\setup-plc-demo-file.ps1
 ```
 
-[Open setup-plc-demo.ps1](scripts/setup-plc-demo.ps1)
+[Open setup-plc-demo-file.ps1](scripts/setup-plc-demo-file.ps1)
 
-```bash
+```powershell
 .\scripts\verify-plc-demo-files.ps1
 ```
 
-[Ope verify-plc-demo-files.ps1](scripts/verify-plc-demo-files.ps1)
+[Open verify-plc-demo-files.ps1](scripts/verify-plc-demo-files.ps1)
 
 ### Generate a Keypair
 
