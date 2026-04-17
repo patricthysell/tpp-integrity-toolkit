@@ -3,8 +3,6 @@
 debug/
 target/
 
-# Manually added directory, ignore test payloads
-tests/payload/
 # Always ignore generated keyfiles and certificates
 *.pem
 *.key
